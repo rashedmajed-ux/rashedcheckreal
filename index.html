@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rashed Majed — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+  /* ======================================================
+     1. COLOR SYSTEM  (dark blue / technology theme)
+     Change any value here and it updates the whole site.
+     ====================================================== */
+  :root{
+    --bg:#060a13;            /* page background */
+    --panel:#0b1322;         /* card background */
+    --panel-2:#08101c;       /* darker card header background */
+    --border:#1c2942;        /* normal border */
+    --border-soft:#141e33;   /* faint border */
+
+    --accent:#38bdf8;        /* main tech-blue accent (cyan-blue) */
+    --accent-2:#3b82f6;      /* secondary blue for gradients */
+    --accent-dim:#12233a;    /* dim accent background (chips, ticks) */
+
+    --amber:#f0b429;         /* used only for "not started yet" */
+    --amber-dim:#2c2211;
+
+    --success:#22c55e;       /* correct-answer green, used only on the Test page */
+
+    --text:#c4d0e3;          /* body text */
+    --white:#eef4ff;         /* headings */
+    --muted:#63728c;         /* secondary / label text */
+
+    --mono:'JetBrains Mono', monospace;
+    --sans:'IBM Plex Sans', sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(circle at 12% -5%, rgba(56,189,248,0.10), transparent 40%),
+      radial-gradient(circle at 90% 10%, rgba(59,130,246,0.08), transparent 35%),
+      /* faint tech grid lines */
+      linear-gradient(rgba(56,189,248,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.035) 1px, transparent 1px),
+      var(--bg);
+    background-size:auto, auto, 42px 42px, 42px 42px, auto;
+  }
+
+  ::selection{ background:var(--accent-dim); color:var(--white); }
+  a{ color:inherit; }
+
+  /* ======================================================
+     2. TOP NAVIGATION BAR
+     ====================================================== */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:18px clamp(20px,5vw,64px);
+    border-bottom:1px solid var(--border-soft);
+    position:sticky;
+    top:0;
+    background:rgba(6,10,19,0.85);
+    backdrop-filter:blur(10px);
+    z-index:20;
+  }
+
+  .brand{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:15px;
+    color:var(--white);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    white-space:nowrap;
+  }
+  .brand .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 8px var(--accent);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+
+  /* nav links scroll horizontally on small screens instead of disappearing,
+     so every page stays reachable on mobile */
+  .topnav{
+    display:flex;
+    gap:6px;
+    font-family:var(--mono);
+    font-size:13px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .topnav::-webkit-scrollbar{ display:none; }
+
+  .topnav a{
+    text-decoration:none;
+    color:var(--muted);
+    white-space:nowrap;
+    padding:7px 12px;
+    border-radius:6px;
+    transition:color .2s, background .2s;
+  }
+  .topnav a:hover{ color:var(--white); }
+  .topnav a.active{
+    color:var(--accent);
+    background:var(--accent-dim);
+  }
+
+  /* ======================================================
+     3. PAGE SWITCHING
+     Only one .page is visible at a time — this is what makes
+     the site feel like separate pages while staying one file.
+     ====================================================== */
+  .page{ display:none; }
+  .page.active{ display:block; animation:fadeIn .35s ease; }
+
+  @keyframes fadeIn{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .page-wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:clamp(40px,7vw,80px) clamp(20px,5vw,64px) 90px;
+  }
+
+  /* reusable heading block used at the top of every page except Home */
+  .page-head{ margin-bottom:34px; max-width:640px; }
+  .page-head .path{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+  .page-head .path .p{ color:var(--accent); }
+  .page-head h1{
+    font-family:var(--mono);
+    font-size:clamp(26px,4vw,36px);
+    color:var(--white);
+    margin:0 0 10px;
+  }
+  .page-head p{
+    color:var(--muted);
+    font-size:14.5px;
+    margin:0;
+  }
+
+  /* ======================================================
+     4. HOME PAGE (terminal-style intro)
+     ====================================================== */
+  .terminal{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 30px 70px -25px rgba(0,0,0,0.65);
+  }
+  .terminal-head{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:12px 16px;
+    background:var(--panel-2);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .tdot{ width:11px;height:11px;border-radius:50%; }
+  .tdot.r{ background:#ff5f56; }
+  .tdot.y{ background:#ffbd2e; }
+  .tdot.g{ background:#27c93f; }
+  .terminal-title{
+    margin-left:8px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .terminal-body{ padding:32px clamp(18px,4vw,44px) 40px; font-family:var(--mono); }
+
+  .whoami-row{ display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; }
+  .whoami-text{ flex:1; min-width:240px; }
+  .profile-photo{
+    width:96px;
+    height:96px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2px solid var(--accent);
+    box-shadow:0 0 20px rgba(56,189,248,0.25);
+    flex-shrink:0;
+  }
+
+  .line{ display:flex; gap:10px; margin-bottom:6px; font-size:14px; flex-wrap:wrap; }
+  .prompt{ color:var(--accent); flex-shrink:0; }
+  .cmd{ color:var(--white); }
+
+  .name-output{
+    margin:16px 0 2px;
+    font-size:clamp(32px,6vw,54px);
+    font-weight:800;
+    letter-spacing:-0.01em;
+    color:var(--white);
+    line-height:1.1;
+  }
+  .name-output span{ color:var(--accent); }
+
+  .role-line{
+    font-family:var(--mono);
+    font-size:14px;
+    color:var(--accent);
+    margin:4px 0 20px;
+  }
+
+  .about-text{
+    font-family:var(--sans);
+    color:var(--muted);
+    font-size:15px;
+    max-width:560px;
+  }
+
+  .cursor{
+    display:inline-block;
+    width:9px; height:20px;
+    background:var(--accent);
+    margin-left:4px;
+    animation:blink 1s step-end infinite;
+    vertical-align:middle;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .interests-label{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-top:26px;
+  }
+  .interests{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .interest-tag{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text);
+    border:1px solid var(--border);
+    background:var(--panel-2);
+    padding:5px 11px;
+    border-radius:20px;
+  }
+
+  .goal-list{ display:flex; flex-direction:column; gap:11px; margin-top:12px; }
+  .goal-item{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    font-family:var(--mono);
+    font-size:14px;
+    color:var(--text);
+  }
+  .goal-dot{
+    width:7px; height:7px;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 6px var(--accent);
+    flex-shrink:0;
+  }
+
+  /* ======================================================
+     5. SHARED CARD LOOK (used by skills / achievements / education)
+     ====================================================== */
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:20px;
+    transition:border-color .25s, transform .25s;
+  }
+  .card:hover{ border-color:#2c4066; transform:translateY(-2px); }
+
+  /* small circular checkmark used everywhere something is "done" */
+  .tick{
+    width:18px;height:18px;
+    flex-shrink:0;
+    border-radius:50%;
+    background:var(--accent-dim);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .tick svg{ width:11px; height:11px; }
+  .tick.empty{ background:var(--amber-dim); }
+  .tick.empty .dash{ width:6px; height:1.6px; background:var(--amber); border-radius:1px; }
+
+  /* visit / call-to-action buttons */
+  .btn{
+    font-family:var(--mono);
+    font-size:12.5px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:9px 16px;
+    border-radius:7px;
+    text-decoration:none;
+    border:1px solid var(--accent);
+    color:var(--accent);
+    background:transparent;
+    cursor:pointer;
+    transition:background .2s, color .2s, transform .2s;
+  }
+  .btn:hover{ background:var(--accent); color:#04121f; transform:translateY(-1px); }
+  .btn svg{ width:13px; height:13px; transition:transform .2s; }
+  .btn:hover svg{ transform:translateX(2px); }
+
+  /* used for "This Site" — not a real link, just a status badge */
+  .btn.here{
+    border-color:var(--border);
+    color:var(--muted);
+    cursor:default;
+  }
+  .btn.here:hover{ background:transparent; color:var(--muted); transform:none; }
+
+  /* ======================================================
+     6. SKILLS PAGE
+     ====================================================== */
+  .skills-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px,1fr));
+    gap:16px;
+  }
+  .skill-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .skill-name{
+    font-family:var(--mono);
+    font-size:13.5px;
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    gap:9px;
+  }
+  .skill-pct{ font-family:var(--mono); font-size:12px; color:var(--accent); min-width:38px; text-align:right; }
+  .skill-pct.zero{ color:var(--amber); }
+
+  .bar-track{ height:5px; background:var(--border-soft); border-radius:3px; overflow:hidden; margin-top:10px; }
+  .bar-fill{
+    height:100%; border-radius:3px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    width:0%;
+    transition:width 1s cubic-bezier(.2,.8,.2,1);
+  }
+  .bar-fill.amber{ background:var(--amber); }
+
+  .badge-soon{
+    font-family:var(--mono);
+    font-size:10.5px;
+    color:var(--amber);
+    background:var(--amber-dim);
+    padding:2px 8px;
+    border-radius:20px;
+    display:inline-block;
+    margin-top:10px;
+  }
+
+  /* ======================================================
+     7. PROJECTS PAGE
+     ====================================================== */
+  .projects-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px,1fr));
+    gap:18px;
+  }
+  .project-card{ display:flex; flex-direction:column; gap:12px; }
+  .project-top{ display:flex; align-items:center; justify-content:space-between; }
+  .project-name{ font-family:var(--mono); font-weight:700; font-size:15px; color:var(--white); }
+  .project-tag{
+    font-family:var(--mono); font-size:10px; color:var(--muted);
+    border:1px solid var(--border); padding:2px 8px; border-radius:20px;
+  }
+  .project-desc{ font-size:13.5px; color:var(--muted); line-height:1.55; flex:1; }
+
+  /* ======================================================
+     8. ACHIEVEMENTS PAGE
+     ====================================================== */
+  .achievements-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  .ach-item{ display:flex; gap:12px; align-items:flex-start; }
+  .ach-text{ font-family:var(--mono); font-size:13.5px; color:var(--text); line-height:1.5; }
+  .ach-sub{ font-size:12px; color:var(--muted); margin-top:2px; }
+
+  /* the "98 problems solved" card is wider than the other two */
+  .ach-stats-card{ grid-column:1 / -1; }
+  .big-num{ font-family:var(--mono); font-size:44px; font-weight:800; color:var(--white); line-height:1; }
+  .big-num span{ color:var(--accent); }
+  .big-label{ font-family:var(--mono); font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin:6px 0 18px; }
+
+  .split-row{ display:flex; flex-direction:column; gap:5px; margin-bottom:12px; }
+  .split-top{ display:flex; justify-content:space-between; font-family:var(--mono); font-size:12.5px; }
+  .split-top .lang{ color:var(--text); }
+  .split-top .num{ color:var(--accent); }
+  .split-track{ height:5px; background:var(--border-soft); border-radius:3px; overflow:hidden; }
+  .split-fill{ height:100%; border-radius:3px; width:0%; transition:width 1s cubic-bezier(.2,.8,.2,1); background:linear-gradient(90deg,var(--accent),var(--accent-2)); }
+  .split-fill.alt{ background:linear-gradient(90deg,#818cf8,#a5b4fc); }
+  .split-fill.alt2{ background:linear-gradient(90deg,var(--amber),#f7d271); }
+
+  /* ======================================================
+     9. EDUCATION / TRUST PAGE
+     ====================================================== */
+  .education-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  .trust-item{ display:flex; gap:12px; align-items:flex-start; }
+  .trust-text{ font-family:var(--mono); font-size:13.5px; color:var(--text); line-height:1.5; }
+  .trust-sub{ font-size:12px; color:var(--muted); margin-top:2px; }
+
+  .cta-panel{
+    grid-column:1 / -1;
+    background:linear-gradient(135deg, rgba(56,189,248,0.10), rgba(59,130,246,0.05));
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:26px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  .cta-panel h3{ margin:0 0 6px; font-family:var(--mono); color:var(--white); font-size:16px; }
+  .cta-panel p{ margin:0; color:var(--muted); font-size:13.5px; max-width:420px; }
+
+  /* ======================================================
+     10. TEST PAGE (pick a language, answer questions, code)
+     ====================================================== */
+  .subsection-head{ margin:56px 0 24px; max-width:640px; }
+  .subsection-head h2{
+    font-family:var(--mono);
+    font-size:clamp(20px,3vw,26px);
+    color:var(--white);
+    margin:0 0 8px;
+  }
+  .subsection-head p{ color:var(--muted); font-size:14px; margin:0; }
+
+  .lang-picker{ display:flex; gap:14px; flex-wrap:wrap; }
+  .lang-btn{
+    font-family:var(--mono);
+    font-size:14px;
+    color:var(--white);
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:22px 30px;
+    cursor:pointer;
+    transition:border-color .2s, transform .2s;
+  }
+  .lang-btn:hover{ border-color:var(--accent); transform:translateY(-2px); }
+
+  .test-progress{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .test-progress .change-lang{
+    color:var(--accent);
+    cursor:pointer;
+    background:none;
+    border:none;
+    font-family:var(--mono);
+    font-size:12px;
+  }
+
+  .q-card{ max-width:640px; }
+  .q-prompt{
+    font-family:var(--mono);
+    font-size:15px;
+    color:var(--white);
+    margin-bottom:18px;
+    line-height:1.5;
+  }
+
+  .option-list{ display:flex; flex-direction:column; gap:10px; }
+  .option-btn{
+    text-align:left;
+    font-family:var(--mono);
+    font-size:13.5px;
+    color:var(--text);
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:12px 14px;
+    cursor:pointer;
+    transition:border-color .2s, background .2s;
+  }
+  .option-btn:hover{ border-color:var(--accent); }
+  .option-btn.correct{ border-color:var(--success); background:rgba(34,197,94,0.12); color:var(--white); }
+  .option-btn.incorrect{ border-color:#f87171; background:rgba(248,113,113,0.10); color:var(--white); }
+  .option-btn:disabled{ cursor:default; }
+
+  .explanation{
+    margin-top:14px;
+    font-size:13px;
+    color:var(--muted);
+    border-left:2px solid var(--accent);
+    padding-left:12px;
+  }
+
+  /* code-editor look for the "write code" questions */
+  .code-editor{
+    width:100%;
+    min-height:150px;
+    background:#050810;
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--white);
+    font-family:var(--mono);
+    font-size:13px;
+    padding:14px;
+    resize:vertical;
+    line-height:1.55;
+  }
+  .code-editor:focus{ outline:none; border-color:var(--accent); }
+
+  .solution-box{
+    margin-top:14px;
+    background:#050810;
+    border:1px solid var(--border-soft);
+    border-radius:8px;
+    padding:14px;
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--accent);
+    white-space:pre-wrap;
+  }
+
+  .test-actions{ display:flex; gap:10px; margin-top:20px; }
+
+  .result-score{
+    font-family:var(--mono);
+    font-size:32px;
+    color:var(--white);
+    font-weight:800;
+  }
+  .result-score span{ color:var(--accent); }
+
+  /* ======================================================
+     11. CONTACT PAGE
+     ====================================================== */
+  .contact-card{ max-width:640px; }
+  .form-group{ display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+  .form-group label{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+  .form-input, .form-textarea{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:10px 12px;
+    font-family:var(--mono);
+    font-size:13.5px;
+    color:var(--white);
+  }
+  .form-input:focus, .form-textarea:focus{ outline:none; border-color:var(--accent); }
+  .form-textarea{ min-height:100px; resize:vertical; }
+  .form-hint{
+    margin:8px 0 0;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.5;
+  }
+
+  /* the +966 prefix is a fixed label, not editable — the visitor
+     only ever types the number that comes after it */
+  .phone-row{ display:flex; gap:8px; }
+  .phone-prefix{
+    font-family:var(--mono);
+    font-size:13.5px;
+    color:var(--accent);
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:10px 12px;
+    flex-shrink:0;
+  }
+  .phone-row .form-input{ flex:1; }
+
+  .direct-contact{
+    margin-top:26px;
+    padding-top:22px;
+    border-top:1px solid var(--border-soft);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .direct-contact-info{ font-family:var(--mono); font-size:13.5px; color:var(--text); }
+  .direct-contact-info span{
+    color:var(--muted);
+    display:block;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    margin-bottom:4px;
+  }
+
+  /* ======================================================
+     12. FOOTER
+     ====================================================== */
+  footer{
+    border-top:1px solid var(--border-soft);
+    padding:24px clamp(20px,5vw,64px);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  /* ======================================================
+     13. RESPONSIVE
+     ====================================================== */
+  @media (max-width:700px){
+    .achievements-grid, .education-grid{ grid-template-columns:1fr; }
+    .ach-stats-card{ grid-column:auto; }
+    .cta-panel{ flex-direction:column; align-items:flex-start; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============================================================
+       NAVIGATION — five links, one per page. data-page tells the
+       JS at the bottom which section to reveal.
+       ============================================================ -->
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span>Rashed Majed</div>
+    <nav class="topnav">
+      <a href="#home" data-page="home">Home</a>
+      <a href="#skills" data-page="skills">Skills</a>
+      <a href="#projects" data-page="projects">Projects</a>
+      <a href="#achievements" data-page="achievements">Achievements</a>
+      <a href="#education" data-page="education">Education</a>
+      <a href="#contact" data-page="contact">Contact Us</a>
+    </nav>
+  </div>
+
+  <!-- ============================================================
+       PAGE 1 — HOME
+       ============================================================ -->
+  <section class="page" id="page-home">
+    <div class="page-wrap">
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>
+          <span class="terminal-title">whoami — bash</span>
+        </div>
+        <div class="terminal-body">
+          <div class="whoami-row">
+            <img src="rashedimage.jpeg" alt="Rashed Majed" class="profile-photo">
+            <div class="whoami-text">
+              <div class="line"><span class="prompt">guest@rashed</span><span class="cmd">:~$ whoami</span></div>
+              <div class="name-output">Rashed <span>Majed</span><span class="cursor"></span></div>
+              <div class="role-line">// Web Developer</div>
+              <p class="about-text">I build websites with Python, JavaScript, C++, HTML and CSS, and I'm currently picking up Java. So far I've shipped Quiz Time, Stories, and this portfolio — with more on the way.</p>
+            </div>
+          </div>
+
+          <div class="interests-label">// interests</div>
+          <div class="interests">
+            <span class="interest-tag">Coding</span>
+            <span class="interest-tag">Web Development</span>
+            <span class="interest-tag">Problem Solving</span>
+            <span class="interest-tag">Learning New Languages</span>
+          </div>
+
+          <div class="interests-label">// goals</div>
+          <div class="goal-list">
+            <div class="goal-item"><span class="goal-dot"></span>Becoming an AI Engineer</div>
+            <div class="goal-item"><span class="goal-dot"></span>Earning people's trust to build and improve their websites</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 2 — SKILLS
+       ============================================================ -->
+  <section class="page" id="page-skills">
+    <div class="page-wrap">
+      <div class="page-head">
+        <div class="path"><span class="p">$</span> cat skills.json</div>
+        <h1>Skills</h1>
+        <p>Languages I use and how comfortable I am with each one.</p>
+      </div>
+
+      <div class="skills-grid">
+
+        <div class="card">
+          <div class="skill-row">
+            <span class="skill-name">
+              <span class="tick"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 12L13 4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              Python
+            </span>
+            <span class="skill-pct" data-pct="100">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" data-fill="100"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="skill-row">
+            <span class="skill-name">
+              <span class="tick"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 12L13 4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              JavaScript
+            </span>
+            <span class="skill-pct" data-pct="95">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" data-fill="95"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="skill-row">
+            <span class="skill-name">
+              <span class="tick"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 12L13 4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              C++
+            </span>
+            <span class="skill-pct" data-pct="90">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" data-fill="90"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="skill-row">
+            <span class="skill-name">
+              <span class="tick"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 12L13 4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              HTML
+            </span>
+            <span class="skill-pct" data-pct="98">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" data-fill="98"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="skill-row">
+            <span class="skill-name">
+              <span class="tick"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 12L13 4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              CSS
+            </span>
+            <span class="skill-pct" data-pct="85">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" data-fill="85"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="skill-row">
+            <span class="skill-name">
+              <span class="tick empty"><span class="dash"></span></span>
+              Java
+            </span>
+            <span class="skill-pct zero" data-pct="0">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill amber" data-fill="0"></div></div>
+          <span class="badge-soon">starting soon</span>
+        </div>
+
+      </div>
+
+      <!-- ============== TEST YOUR SKILL ============== -->
+      <div class="subsection-head">
+        <h2>Test Your Skill</h2>
+        <p>Pick a language and work through a few questions — some are multiple choice, some let you write real code.</p>
+      </div>
+
+      <!-- language picker, shown until a language is chosen -->
+      <div id="lang-picker" class="lang-picker">
+        <button class="lang-btn" data-lang="python">Python</button>
+        <button class="lang-btn" data-lang="javascript">JavaScript</button>
+        <button class="lang-btn" data-lang="cpp">C++</button>
+      </div>
+
+      <!-- quiz area, filled in by JavaScript once a language is picked -->
+      <div id="test-area" style="display:none;">
+        <div class="test-progress">
+          <span id="progress-text">Question 1 of 5</span>
+          <button class="change-lang" id="change-lang-btn">← change language</button>
+        </div>
+        <div class="card q-card" id="question-card"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 3 — PROJECTS
+       ============================================================ -->
+  <section class="page" id="page-projects">
+    <div class="page-wrap">
+      <div class="page-head">
+        <div class="path"><span class="p">$</span> ls projects/</div>
+        <h1>Projects</h1>
+        <p>Things I've built. Click Visit to see them live.</p>
+      </div>
+
+      <div class="projects-grid">
+
+        <!-- Quiz Time -->
+        <div class="card project-card">
+          <div class="project-top">
+            <span class="project-name">Quiz Time</span>
+            <span class="project-tag">web app</span>
+          </div>
+          <p class="project-desc">An interactive quiz app to test your knowledge across topics, built for speed and simplicity.</p>
+          <a class="btn" href="https://rashedmajed-ux.github.io/rashed-index-full/" target="_blank" rel="noopener noreferrer">
+            Visit
+            <svg viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H6M12 4V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+
+        <!-- Stories -->
+        <div class="card project-card">
+          <div class="project-top">
+            <span class="project-name">Stories</span>
+            <span class="project-tag">web app</span>
+          </div>
+          <p class="project-desc">A platform for reading and sharing short stories, focused on a clean, distraction-free layout.</p>
+          <a class="btn" href="file:///C:/Users/Win%20PC/rashed3.html" target="_blank" rel="noopener noreferrer">
+            Visit
+            <svg viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H6M12 4V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+
+        <!-- This Site -->
+        <div class="card project-card">
+          <div class="project-top">
+            <span class="project-name">Portfolio</span>
+            <span class="project-tag">this site</span>
+          </div>
+          <p class="project-desc">This very site — a home base for showing off skills, projects, and progress.</p>
+          <span class="btn here">You're Here</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 4 — ACHIEVEMENTS
+       ============================================================ -->
+  <section class="page" id="page-achievements">
+    <div class="page-wrap">
+      <div class="page-head">
+        <div class="path"><span class="p">$</span> tail achievements.log</div>
+        <h1>Achievements</h1>
+        <p>What I've accomplished so far.</p>
+      </div>
+
+      <div class="achievements-grid">
+
+        <div class="card">
+          <div class="ach-item">
+            <span class="tick"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 12L13 4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div>
+              <div class="ach-text">Completed 6 courses with Coach Academy</div>
+              <div class="ach-sub">Finished start to finish, certificates earned.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ach-item">
+            <span class="tick"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 12L13 4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div>
+              <div class="ach-text">Built a bunch of websites</div>
+              <div class="ach-sub">Quiz Time, Stories, this portfolio, and more.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card ach-stats-card">
+          <div class="big-num"><span data-count="124">0</span></div>
+          <div class="big-label">coding problems solved</div>
+
+          <div class="split-row">
+            <div class="split-top"><span class="lang">Python</span><span class="num">64</span></div>
+            <div class="split-track"><div class="split-fill" data-fill="52"></div></div>
+          </div>
+          <div class="split-row">
+            <div class="split-top"><span class="lang">C++</span><span class="num">42</span></div>
+            <div class="split-track"><div class="split-fill alt" data-fill="34"></div></div>
+          </div>
+          <div class="split-row">
+            <div class="split-top"><span class="lang">JavaScript</span><span class="num">18</span></div>
+            <div class="split-track"><div class="split-fill alt2" data-fill="15"></div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 5 — EDUCATION / WHY TRUST ME
+       ============================================================ -->
+  <section class="page" id="page-education">
+    <div class="page-wrap">
+      <div class="page-head">
+        <div class="path"><span class="p">$</span> cat trust.md</div>
+        <h1>Education</h1>
+        <p>Why you can trust me to build your website.</p>
+      </div>
+
+      <div class="education-grid">
+
+        <div class="card">
+          <div class="trust-item">
+            <span class="tick"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 12L13 4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div>
+              <div class="trust-text">Finished 6 courses with Coach Academy</div>
+              <div class="trust-sub">Structured, completed training — not self-proclaimed.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="trust-item">
+            <span class="tick"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 12L13 4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div>
+              <div class="trust-text">Ranked #1 web developer in my school</div>
+              <div class="trust-sub">Recognized ahead of every other student developer.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-panel">
+          <div>
+            <h3>See the code for yourself</h3>
+            <p>My GitHub has the real source behind these projects — check it out.</p>
+          </div>
+          <a class="btn" href="https://github.com/rashedmajed-ux/rashed-index-full" target="_blank" rel="noopener noreferrer">
+            Visit GitHub
+            <svg viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H6M12 4V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PAGE 6 — CONTACT
+       ============================================================ -->
+  <section class="page" id="page-contact">
+    <div class="page-wrap">
+      <div class="page-head">
+        <div class="path"><span class="p">$</span> mail --compose</div>
+        <h1>Contact Us</h1>
+        <p>Send me a message and I'll get back to you.</p>
+      </div>
+
+      <div class="card contact-card">
+
+        <div class="form-group">
+          <label for="contact-name">Name</label>
+          <input type="text" id="contact-name" class="form-input" placeholder="Your name">
+        </div>
+
+        <div class="form-group">
+          <label for="contact-email">Email</label>
+          <input type="email" id="contact-email" class="form-input" placeholder="you@example.com">
+        </div>
+
+        <div class="form-group">
+          <label for="contact-phone">Phone</label>
+          <div class="phone-row">
+            <span class="phone-prefix">+966</span>
+            <input type="tel" id="contact-phone" class="form-input" placeholder="5XXXXXXXX">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="contact-message">Project Idea</label>
+          <textarea id="contact-message" class="form-textarea" placeholder="Your project name and description"></textarea>
+          <p class="form-hint">Our team will review your project details and provide you with a suitable price.</p>
+        </div>
+
+        <button class="btn" id="contact-send-btn" style="align-self:flex-start;">
+          Send via WhatsApp
+          <svg viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H6M12 4V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <div class="direct-contact">
+          <div class="direct-contact-info">
+            <span>Phone</span>
+            +966 548809687
+          </div>
+          <a class="btn" href="https://github.com/rashedmajed-ux/rashed-index-full" target="_blank" rel="noopener noreferrer">
+            Visit GitHub
+            <svg viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H6M12 4V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 Rashed Majed</span>
+    <span>status: <span style="color:var(--accent)">online</span></span>
+  </footer>
+
+<script>
+  /* ============================================================
+     PAGE ROUTER
+     Shows one .page at a time based on which nav link was
+     clicked (or the URL hash on first load), and re-plays the
+     bar / counter animations every time a page becomes visible.
+     ============================================================ */
+
+  const navLinks = document.querySelectorAll('.topnav a');
+  const pages    = document.querySelectorAll('.page');
+
+  function showPage(name){
+    // hide every page, then reveal only the one that was requested
+    pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+
+    // highlight the matching nav link
+    navLinks.forEach(a => a.classList.toggle('active', a.dataset.page === name));
+
+    // scroll to top so the new "page" starts fresh
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+
+    animateActivePage();
+  }
+
+  // fills in progress bars and counts up numbers on the visible page only
+  function animateActivePage(){
+    const active = document.querySelector('.page.active');
+    if(!active) return;
+
+    active.querySelectorAll('.bar-fill, .split-fill').forEach(el=>{
+      el.style.width = el.dataset.fill + '%';
+    });
+
+    active.querySelectorAll('.skill-pct').forEach(el=>{
+      el.textContent = el.dataset.pct + '%';
+    });
+
+    const counter = active.querySelector('[data-count]');
+    if(counter){
+      const target = parseInt(counter.dataset.count, 10);
+      let current = 0;
+      const step = Math.max(1, Math.round(target / 40));
+      const timer = setInterval(()=>{
+        current += step;
+        if(current >= target){ current = target; clearInterval(timer); }
+        counter.textContent = current;
+      }, 18);
+    }
+  }
+
+  // clicking a nav link switches pages instead of jumping with the browser default
+  navLinks.forEach(link=>{
+    link.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const name = link.dataset.page;
+      history.pushState(null, '', '#' + name);
+      showPage(name);
+    });
+  });
+
+  // support the browser's back/forward buttons
+  window.addEventListener('popstate', ()=>{
+    showPage(location.hash.replace('#','') || 'home');
+  });
+
+  // show the right page when the site first loads (default: home)
+  showPage(location.hash.replace('#','') || 'home');
+
+
+  /* ============================================================
+     CONTACT FORM
+     No backend exists to send an email from a static page, so
+     the "Send" button opens WhatsApp with everything the visitor
+     typed already filled in — the phone number always gets +966
+     put in front of it, no matter what they type.
+     ============================================================ */
+
+  const contactSendBtn = document.getElementById('contact-send-btn');
+
+  if(contactSendBtn){
+    contactSendBtn.addEventListener('click', ()=>{
+      const name        = document.getElementById('contact-name').value.trim();
+      const email       = document.getElementById('contact-email').value.trim();
+      const phone       = document.getElementById('contact-phone').value.trim();
+      const projectIdea = document.getElementById('contact-message').value.trim();
+
+      // stop and warn the visitor if any field was left empty
+      if(!name || !email || !phone || !projectIdea){
+        alert('You have to fill in all the fields before sending.');
+        return;
+      }
+
+      // always prefix with +966, regardless of what the visitor typed
+      const fullPhone = '+966 ' + phone;
+
+      const text =
+        `Name: ${name}\n` +
+        `Email: ${email}\n` +
+        `Phone: ${fullPhone}\n\n` +
+        `Project Idea:\n${projectIdea}`;
+
+      window.open('https://wa.me/966548809687?text=' + encodeURIComponent(text), '_blank');
+    });
+  }
+
+
+  /* ============================================================
+     TEST PAGE — quiz questions per language.
+     Each question is either:
+       type: "mcq"  → options[], correct = index of right answer
+       type: "code" → starter code + a sample solution to reveal
+     ============================================================ */
+
+  const questionSets = {
+
+    python: [
+      { type:"mcq", prompt:"What does len([1, 2, 3]) return?",
+        options:["2","3","4","None"], correct:1,
+        explanation:"len() counts the items in the list — there are 3." },
+      { type:"mcq", prompt:"Which keyword defines a function in Python?",
+        options:["func","function","def","lambda"], correct:2,
+        explanation:"Python functions are defined with the def keyword." },
+      { type:"mcq", prompt:"What is the output of type(5 / 2) in Python 3?",
+        options:["int","float","str","complex"], correct:1,
+        explanation:"The / operator always returns a float in Python 3, even for whole numbers." },
+      { type:"mcq", prompt:"Which data type uses curly braces {key: value} by default?",
+        options:["list","tuple","dict","string"], correct:2,
+        explanation:"Curly braces with key: value pairs define a dictionary." },
+      { type:"code", prompt:"Write a function that returns the sum of a list of numbers.",
+        starter:"def sum_list(numbers):\n    # your code here\n",
+        solution:"def sum_list(numbers):\n    return sum(numbers)" }
+    ],
+
+    javascript: [
+      { type:"mcq", prompt:"Which keyword declares a block-scoped variable?",
+        options:["var","let","function","int"], correct:1,
+        explanation:"let (and const) are block-scoped; var is not." },
+      { type:"mcq", prompt:'What does typeof "hello" return?',
+        options:['"string"','"number"','"object"','"undefined"'], correct:0,
+        explanation:'typeof on a string literal returns "string".' },
+      { type:"mcq", prompt:"Which array method adds an element to the end?",
+        options:["push()","pop()","shift()","unshift()"], correct:0,
+        explanation:"push() appends to the end of an array; pop() removes from the end." },
+      { type:"mcq", prompt:"What does === check that == does not?",
+        options:["Nothing different","Type and value together","Only the value","It causes an error"], correct:1,
+        explanation:"=== compares both type and value, avoiding automatic type conversion." },
+      { type:"code", prompt:"Write a function that returns the sum of an array of numbers.",
+        starter:"function sumArray(numbers) {\n  // your code here\n}",
+        solution:"function sumArray(numbers) {\n  return numbers.reduce((a, b) => a + b, 0);\n}" }
+    ],
+
+    cpp: [
+      { type:"mcq", prompt:"Which header is needed to use std::cout?",
+        options:["<iostream>","<stdio.h>","<string>","<vector>"], correct:0,
+        explanation:"<iostream> provides std::cout and std::cin." },
+      { type:"mcq", prompt:"What is the correct way to declare an integer variable?",
+        options:["var x;","int x;","integer x;","x: int;"], correct:1,
+        explanation:"C++ uses the type before the variable name: int x;" },
+      { type:"mcq", prompt:"Which symbol is used to declare a pointer?",
+        options:["&","*","#","%"], correct:1,
+        explanation:"* declares a pointer type, e.g. int* p;" },
+      { type:"mcq", prompt:"What does std::vector represent?",
+        options:["A dynamic array","A fixed-size array","A linked list","A hash map"], correct:0,
+        explanation:"std::vector is a resizable, dynamic array." },
+      { type:"code", prompt:"Write a function that returns the sum of a vector of integers.",
+        starter:"int sumVector(std::vector<int> numbers) {\n    // your code here\n}",
+        solution:"int sumVector(std::vector<int> numbers) {\n    int total = 0;\n    for (int n : numbers) total += n;\n    return total;\n}" }
+    ]
+  };
+
+  // current quiz state
+  let currentLang = null;
+  let currentIndex = 0;
+  let score = 0;
+  let mcqCount = 0;
+
+  const langPicker   = document.getElementById('lang-picker');
+  const testArea     = document.getElementById('test-area');
+  const progressText = document.getElementById('progress-text');
+  const questionCard = document.getElementById('question-card');
+  const changeLangBtn= document.getElementById('change-lang-btn');
+
+  // clicking a language button starts that language's quiz
+  document.querySelectorAll('.lang-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      currentLang  = btn.dataset.lang;
+      currentIndex = 0;
+      score = 0;
+      mcqCount = questionSets[currentLang].filter(q => q.type === 'mcq').length;
+      langPicker.style.display = 'none';
+      testArea.style.display = 'block';
+      renderQuestion();
+    });
+  });
+
+  // "change language" goes back to the picker
+  changeLangBtn.addEventListener('click', ()=>{
+    testArea.style.display = 'none';
+    langPicker.style.display = 'flex';
+  });
+
+  function renderQuestion(){
+    const set = questionSets[currentLang];
+
+    // past the last question → show the results screen
+    if(currentIndex >= set.length){
+      questionCard.innerHTML = `
+        <div class="result-score">${score}<span>/${mcqCount}</span></div>
+        <p style="color:var(--muted); margin-top:8px;">multiple-choice questions correct</p>
+        <div class="test-actions">
+          <button class="btn" id="retry-btn">Try Again</button>
+        </div>`;
+      progressText.textContent = "Done!";
+      document.getElementById('retry-btn').addEventListener('click', ()=>{
+        currentIndex = 0;
+        score = 0;
+        renderQuestion();
+      });
+      return;
+    }
+
+    const q = set[currentIndex];
+    progressText.textContent = `Question ${currentIndex + 1} of ${set.length}`;
+
+    if(q.type === 'mcq'){
+      questionCard.innerHTML = `
+        <div class="q-prompt">${q.prompt}</div>
+        <div class="option-list">
+          ${q.options.map((opt,i)=>`<button class="option-btn" data-i="${i}">${opt}</button>`).join('')}
+        </div>
+        <div id="mcq-explanation"></div>
+        <div class="test-actions" id="mcq-next" style="display:none;">
+          <button class="btn" id="next-btn">Next →</button>
+        </div>`;
+
+      document.querySelectorAll('.option-btn').forEach(optBtn=>{
+        optBtn.addEventListener('click', ()=>{
+          const chosen = parseInt(optBtn.dataset.i, 10);
+          const buttons = document.querySelectorAll('.option-btn');
+          buttons.forEach(b => b.disabled = true);
+
+          if(chosen === q.correct){
+            optBtn.classList.add('correct');
+            score++;
+          } else {
+            optBtn.classList.add('incorrect');
+            buttons[q.correct].classList.add('correct');
+          }
+
+          document.getElementById('mcq-explanation').innerHTML =
+            `<div class="explanation">${q.explanation}</div>`;
+          document.getElementById('mcq-next').style.display = 'flex';
+        }, { once:true });
+      });
+
+    } else if(q.type === 'code'){
+      questionCard.innerHTML = `
+        <div class="q-prompt">${q.prompt}</div>
+        <textarea class="code-editor" spellcheck="false">${q.starter}</textarea>
+        <div class="test-actions">
+          <button class="btn" id="solution-btn">Show Sample Solution</button>
+          <button class="btn" id="next-btn">Next →</button>
+        </div>
+        <div id="solution-holder"></div>`;
+
+      document.getElementById('solution-btn').addEventListener('click', ()=>{
+        document.getElementById('solution-holder').innerHTML =
+          `<div class="solution-box">${q.solution}</div>`;
+      }, { once:true });
+    }
+
+    document.getElementById('next-btn').addEventListener('click', ()=>{
+      currentIndex++;
+      renderQuestion();
+    });
+  }
+</script>
+
+</body>
+</html>
